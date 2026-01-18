@@ -10,23 +10,6 @@ A production-ready document question-answering system using LangChain, Weaviate,
 - **FastAPI**: RESTful API for document ingestion and querying
 - **Dockerized**: Fully containerized with docker-compose
 
-## Architecture
-
-```       
-┌─────────────┐
-│   FastAPI   │
-│   Server    │
-└──────┬──────┘
-       │
-       ├──► Document Ingestion (PDF, OCR)
-       │
-       ├──► Embedding Model (sentence-transformers)
-       │
-       ├──► Weaviate Vector Store
-       │
-       └──► Local LLM (HuggingFace Transformers)
-```
-
 ## Project Structure
 
 ```       
@@ -40,13 +23,6 @@ project-root/
 ├── data/               # Data directory for uploads
 └── README.md           # This file
 ```
-
-## Prerequisites
-
-- Docker and Docker Compose
-- At least 8GB RAM (for LLM inference)
-- No external services required (everything runs locally)
-
 ## Quick Start
 
 ### 1. Start Services
@@ -135,30 +111,7 @@ Environment variables can be set in `docker-compose.yml` under `rag-api`:
 | `WEAVIATE_URL` | `http://weaviate:8080` | Weaviate endpoint |
 | `LLM_MODEL` | `microsoft/Phi-3-mini-4k-instruct` | HuggingFace model |
 | `EMBEDDING_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` | Embedding model |
-| `MAX_NEW_TOKENS` | `64` | Max tokens to generate |
-| `MAX_GEN_TIME` | `25` | Max generation time (seconds) |
-| `TOP_K` | `2` | Number of documents to retrieve |
-| `MAX_CONTEXT_CHARS` | `2500` | Max context length sent to LLM |
-| `HF_HOME` | `/app/.cache/huggingface` | HuggingFace cache directory |
-| `HF_HUB_DISABLE_PROGRESS_BARS` | `1` | Disable download progress bars |
-| `TQDM_DISABLE` | `1` | Disable tqdm progress bars |
 
-## Performance Tuning
-
-For faster responses on CPU:
-- Reduce `MAX_NEW_TOKENS` (e.g., `32`)
-- Reduce `MAX_GEN_TIME` (e.g., `15`)
-- Reduce `TOP_K` (e.g., `1`)
-- Reduce `MAX_CONTEXT_CHARS` (e.g., `1500`)
-
-For best performance, use a GPU-enabled environment or switch to a smaller model (e.g., `TinyLlama/TinyLlama-1.1B-Chat-v1.0`).
-
-## Local Development (without Docker)
-
-```bash
-# Install dependencies
-pip install -r requirements.txt
-```
 
 ## Troubleshooting
 
@@ -181,15 +134,6 @@ If API is not responding:
 - The system uses local LLM inference on CPU, which can be slow.
 - Adjust performance tuning variables in `docker-compose.yml`.
 - For sub-5s responses, consider GPU or a smaller model.
-
-### Model Download Issues
-
-- Model files are cached in the `hf_cache` Docker volume.
-- First startup may take longer due to model downloads.
-- Subsequent startups should be faster.
-- Use a smaller LLM model
-- Reduce chunk size in `rag_system.py`
-- Increase Docker memory limit
 
 ## Stopping Services
 
@@ -216,16 +160,6 @@ docker build -t your-registry/rag-api:latest -f docker/Dockerfile .
 docker push your-registry/rag-api:latest
 ```
 
-### Environment Variables for Production
-
-Set these in your production environment or orchestration:
-
-- `WEAVIATE_URL`: Your Weaviate instance endpoint
-- `LLM_MODEL`: Pin a specific model version for reproducibility, e.g. `microsoft/Phi-3-mini-4k-instruct@f39ac1d28e925b323eae81227eaba4464caced4e`
-- `EMBEDDING_MODEL`: Pin embedding version if needed
-- `HF_HOME`: Persistent cache directory (recommended)
-- Performance tuning variables as needed
-
 ### Data Persistence
 
 - Weaviate data: `weaviate_data` volume
@@ -233,12 +167,4 @@ Set these in your production environment or orchestration:
 
 Ensure these are backed up or replicated in production.
 
-### Security Notes
 
-- The API is currently open without authentication
-- Consider adding API keys or OAuth for production
-- Weaviate can be configured with authentication if needed
-
-## License
-
-MIT License
