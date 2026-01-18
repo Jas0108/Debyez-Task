@@ -1,0 +1,42 @@
+services:
+  weaviate:
+    image: semitechnologies/weaviate:1.24.0
+    ports:
+      - "8080:8080"
+    environment:
+      - QUERY_DEFAULTS_LIMIT=25
+      - AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED=true
+      - PERSISTENCE_DATA_PATH=/var/lib/weaviate
+      - DEFAULT_VECTORIZER_MODULE=none
+      - CLUSTER_HOSTNAME=node1
+    volumes:
+      - weaviate_data:/var/lib/weaviate
+    restart: unless-stopped
+
+  rag-api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - WEAVIATE_URL=http://weaviate:8080
+      - LLM_MODEL=microsoft/Phi-3-mini-4k-instruct
+      - EMBEDDING_MODEL=sentence-transformers/all-MiniLM-L6-v2
+      - MAX_NEW_TOKENS=64
+      - MAX_GEN_TIME=25
+      - TOP_K=2
+      - MAX_CONTEXT_CHARS=2500
+      - HF_HOME=/app/.cache/huggingface
+      - HF_HUB_DISABLE_PROGRESS_BARS=1
+      - TQDM_DISABLE=1
+    depends_on:
+      - weaviate
+    volumes:
+      - ./data:/app/data
+      - hf_cache:/app/.cache/huggingface
+    restart: unless-stopped
+
+volumes:
+  weaviate_data:
+  hf_cache:

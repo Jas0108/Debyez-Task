@@ -1,0 +1,29 @@
+# FastAPI and server
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+
+# LangChain
+langchain==0.1.0
+langchain-community==0.0.10
+
+# Vector store
+weaviate-client==4.4.0
+
+# Embeddings
+sentence-transformers==2.3.1
+torch==2.1.0
+
+# Document processing
+pypdf==3.17.4
+pdf2image==1.16.3
+pytesseract==0.3.10
+Pillow==10.1.0
+
+# LLM
+transformers==4.36.0
+accelerate==0.24.0
+
+# Utilities
+pydantic==2.5.0
+python-dotenv==1.0.0
